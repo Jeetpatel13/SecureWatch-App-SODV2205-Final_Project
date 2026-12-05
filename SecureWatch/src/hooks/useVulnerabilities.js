@@ -8,20 +8,35 @@ const useVulnerabilities = () => {
     getApiData();
   }, []);
 
-  const getApiData = async () => {
+  const getApiData = async (search = "", severity = "") => {
     try {
+      const params = {
+        resultsPerPage: 20,
+      };
+
+      if (search !== "") {
+        if (search.toUpperCase().startsWith("CVE-")) {
+          params.cveId = search;
+        } else {
+          params.keywordSearch = search;
+        }
+      }
+
+      if (severity !== "") {
+        params.cvssV3Severity = severity;
+      }
+
       const response = await nvdApi.get("/", {
-        params: {
-          resultsPerPage: 10,
-        },
+        params: params,
       });
 
       setVulnerabilities(response.data.vulnerabilities);
-      console.log("API requested");
+      console.log("Search completed");
     } catch (error) {
       console.error("API error:", error);
     }
   };
+
   return [vulnerabilities, getApiData];
 };
 
