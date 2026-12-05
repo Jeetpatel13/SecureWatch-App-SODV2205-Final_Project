@@ -4,7 +4,7 @@ import HomeScreen from "./src/screens/HomeScreen";
 
 const Stack = createNativeStackNavigator();
 
-const navigator = () => {
+const App = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Home">
@@ -18,4 +18,4 @@ const navigator = () => {
   );
 };
 
-export default navigator;
+export default App;
