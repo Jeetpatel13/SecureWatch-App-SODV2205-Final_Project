@@ -11,7 +11,7 @@ import {
 
 import useVulnerabilities from "../hooks/useVulnerabilities";
 
-const HomeScreen = () => {
+const HomeScreen = ({ navigation }) => {
   const [vulnerabilities, getApiData] = useVulnerabilities();
 
   const [search, setSearch] = useState("");
@@ -99,11 +99,11 @@ const HomeScreen = () => {
           return (
             <TouchableOpacity
               style={styles.card}
-              // onPress={() =>
-              //   navigation.navigate("Details", {
-              //     vulnerability: item.cve,
-              //   })
-              // }
+              onPress={() =>
+                navigation.navigate("Details", {
+                  vulnerability: item.cve,
+                })
+              }
             >
               <View style={styles.cardHeader}>
                 <Text style={styles.cveId}>{item.cve.id}</Text>
@@ -137,6 +137,12 @@ const HomeScreen = () => {
           );
         }}
       />
+      <TouchableOpacity
+        style={styles.savedButton}
+        onPress={() => navigation.navigate("Save")}
+      >
+        <Feather name="save" size={22} color="#FFFFFF" />
+      </TouchableOpacity>
     </View>
   );
 };
@@ -302,6 +308,19 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: "#7d7c7c",
     marginLeft: 6,
+  },
+
+  savedButton: {
+    position: "absolute",
+    bottom: 25,
+    right: 20,
+    backgroundColor: "#238edf",
+    width: 55,
+    height: 55,
+    borderRadius: 30,
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 5,
   },
 });
 
