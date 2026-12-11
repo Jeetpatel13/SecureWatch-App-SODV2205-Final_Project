@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View, Linking } from "react-native";
+import { StyleSheet, Text, View, Linking ,TouchableOpacity} from "react-native";
+import { Feather } from "@expo/vector-icons";
 
 const DetailsScreen = ({ route }) => {
   const vulnerability = route.params.vulnerability;
@@ -36,6 +37,10 @@ const DetailsScreen = ({ route }) => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Vulnerability Details</Text>
+
+      <TouchableOpacity style={styles.bookmarkButton}>
+        <Feather name="bookmark" size={24} color="#238edf" />
+      </TouchableOpacity>
 
       <Text style={styles.cveId}>{vulnerability.id}</Text>
 
@@ -134,6 +139,14 @@ const styles = StyleSheet.create({
     color: "#238edf",
     marginBottom: 12,
     textDecorationLine: "underline",
+  },
+
+  bookmarkButton: {
+    position: "absolute",
+    top: 20,
+    right: 20,
+    padding: 10,
+    zIndex: 1,
 },
 });
 
