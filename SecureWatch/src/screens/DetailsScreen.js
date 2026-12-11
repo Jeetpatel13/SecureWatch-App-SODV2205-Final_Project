@@ -3,6 +3,10 @@ import { StyleSheet, Text, View } from "react-native";
 const DetailsScreen = ({ route }) => {
     const vulnerability = route.params.vulnerability;
 
+    const description = vulnerability.descriptions.find(
+    (item) => item.lang === "en"
+)?.value || "No description available.";
+
     return (
         <View style={styles.container}>
             <Text style={styles.title}>Vulnerability Details</Text>
