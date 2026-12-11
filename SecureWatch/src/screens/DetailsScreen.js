@@ -16,6 +16,8 @@ const cvss =
 
 const score = cvss?.baseScore ?? "N/A";
 
+const severity = cvss?.baseSeverity || "UNKNOWN";
+
     return (
         <View style={styles.container}>
             <Text style={styles.title}>Vulnerability Details</Text>
@@ -26,6 +28,10 @@ const score = cvss?.baseScore ?? "N/A";
 
             <Text style={styles.score}>
     CVSS Score: {score}
+</Text>
+
+<Text style={styles.severity}>
+    Severity: {severity}
 </Text>
         </View>
     );
@@ -52,6 +58,11 @@ const styles = StyleSheet.create({
     score: {
     fontSize: 22,
     fontWeight: "bold",
+    marginBottom: 15,
+},
+severity: {
+    fontSize: 18,
+    fontWeight: "600",
     marginBottom: 15,
 },
 });
