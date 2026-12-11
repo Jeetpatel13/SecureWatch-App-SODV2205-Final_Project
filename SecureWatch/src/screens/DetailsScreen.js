@@ -2,7 +2,16 @@ import { StyleSheet, Text, View } from "react-native";
 
 const DetailsScreen = ({ route }) => {
   const vulnerability = route.params.vulnerability;
+
+  const affectedProducts =
+    vulnerability.configurations?.flatMap((configuration) =>
+      configuration.nodes.flatMap((node) =>
+        node.cpeMatch.map((item) => item.criteria),
+      ),
+    ) || [];
+
   const publishedDate = new Date(vulnerability.published).toLocaleDateString();
+
   const lastModifiedDate = new Date(
     vulnerability.lastModified,
   ).toLocaleDateString();
@@ -33,6 +42,22 @@ const DetailsScreen = ({ route }) => {
       <Text style={styles.severity}>Severity: {severity}</Text>
       <Text style={styles.date}>Published: {publishedDate}</Text>
       <Text style={styles.date}>Last Modified: {lastModifiedDate}</Text>
+
+      <View style={styles.card}>
+        <Text style={styles.heading}>Affected Products</Text>
+
+        {affectedProducts.length > 0 ? (
+          affectedProducts.map((product, index) => (
+            <Text key={index} style={styles.description}>
+              {product}
+            </Text>
+          ))
+        ) : (
+          <Text style={styles.description}>
+            No affected product information available.
+          </Text>
+        )}
+      </View>
     </View>
   );
 };
@@ -69,6 +94,19 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#555",
     marginBottom: 15,
+  },
+
+  card: {
+    backgroundColor: "#FFFFFF",
+    padding: 18,
+    borderRadius: 12,
+    marginBottom: 15,
+  },
+
+  heading: {
+    fontSize: 18,
+    fontWeight: "bold",
+    marginBottom: 10,
   },
 });
 
