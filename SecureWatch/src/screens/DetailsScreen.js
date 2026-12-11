@@ -1,4 +1,11 @@
-import { StyleSheet, Text, View, Linking ,TouchableOpacity} from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  Linking,
+  TouchableOpacity,
+  ScrollView,
+} from "react-native";
 import { Feather } from "@expo/vector-icons";
 
 const DetailsScreen = ({ route }) => {
@@ -32,23 +39,58 @@ const DetailsScreen = ({ route }) => {
 
   const score = cvss?.baseScore ?? "N/A";
 
-  const severity = cvss?.baseSeverity || "UNKNOWN";
+  const severity =
+    cvss?.baseSeverity ||
+    metrics.cvssMetricV31?.[0]?.baseSeverity ||
+    metrics.cvssMetricV30?.[0]?.baseSeverity ||
+    metrics.cvssMetricV2?.[0]?.baseSeverity ||
+    "UNKNOWN";
+
+    
+  const severityColor =
+    severity === "CRITICAL"
+      ? "#B71C1C"
+      : severity === "HIGH"
+        ? "#E65100"
+        : severity === "MEDIUM"
+          ? "#F9A825"
+          : severity === "LOW"
+            ? "#2E7D32"
+            : "#666666";
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.contentContainer}
+    >
       <Text style={styles.title}>Vulnerability Details</Text>
 
       <TouchableOpacity style={styles.bookmarkButton}>
         <Feather name="bookmark" size={24} color="#238edf" />
       </TouchableOpacity>
 
-      <Text style={styles.cveId}>{vulnerability.id}</Text>
+      <View style={styles.card}>
+        <Text style={styles.heading}>Vulnerability ID</Text>
+        <Text style={styles.cveId}>{vulnerability.id}</Text>
+      </View>
 
-      <Text style={styles.score}>CVSS Score: {score}</Text>
+      <View style={styles.scoreCard}>
+        <Text style={styles.scoreLabel}>CVSS SCORE</Text>
+        <Text style={styles.score}>{score} / 10</Text>
+      </View>
 
-      <Text style={styles.severity}>Severity: {severity}</Text>
+      <View style={styles.severityContainer}>
+        <Text style={[styles.severity, { color: severityColor }]}>
+          {severity}
+        </Text>
+      </View>
       <Text style={styles.date}>Published: {publishedDate}</Text>
       <Text style={styles.date}>Last Modified: {lastModifiedDate}</Text>
+
+      <View style={styles.card}>
+        <Text style={styles.heading}>Description</Text>
+        <Text style={styles.description}>{description}</Text>
+      </View>
 
       <View style={styles.card}>
         <Text style={styles.heading}>Affected Products</Text>
@@ -83,7 +125,7 @@ const DetailsScreen = ({ route }) => {
           <Text>No external references available.</Text>
         )}
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
@@ -91,7 +133,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#eef2f7",
+  },
+
+  contentContainer: {
     padding: 20,
+    paddingBottom: 40,
   },
 
   title: {
@@ -103,6 +149,7 @@ const styles = StyleSheet.create({
   cveId: {
     fontSize: 18,
     fontWeight: "600",
+    color: "#238edf",
   },
 
   score: {
@@ -110,11 +157,22 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 15,
   },
-  severity: {
-    fontSize: 18,
-    fontWeight: "600",
+
+  severityContainer: {
+    alignSelf: "flex-start",
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
     marginBottom: 15,
   },
+
+  severity: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#C62828",
+  },
+
   date: {
     fontSize: 15,
     color: "#555",
@@ -147,6 +205,24 @@ const styles = StyleSheet.create({
     right: 20,
     padding: 10,
     zIndex: 1,
+  },
+  scoreCard: {
+    backgroundColor: "#FFFFFF",
+    padding: 18,
+    borderRadius: 12,
+    marginBottom: 15,
+  },
+
+  scoreLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#666666",
+    marginBottom: 8,
+  },
+  description: {
+  fontSize: 15,
+  lineHeight: 23,
+  color: "#444",
 },
 });
 
