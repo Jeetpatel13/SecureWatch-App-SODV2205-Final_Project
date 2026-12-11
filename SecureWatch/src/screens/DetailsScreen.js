@@ -1,8 +1,85 @@
-import {StyleSheet,Text,View,Linking,TouchableOpacity,ScrollView,} from "react-native";
-import { Feather } from "@expo/vector-icons";
+
+import {
+  StyleSheet,
+  Text,
+  View,
+  Linking,
+  TouchableOpacity,
+  ScrollView,
+  Alert,
+} from "react-native";
+
+import { Ionicons } from "@expo/vector-icons";
+import { useCallback, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+
+import {
+  saveVulnerability,
+  removeVulnerability,
+  isVulnerabilitySaved,
+} from "../hooks/useSavedVulnerabilities";
 
 const DetailsScreen = ({ route }) => {
   const vulnerability = route.params.vulnerability;
+
+  const [isSaved, setIsSaved] = useState(false);
+
+  // Check if the vulnerability is already saved
+  useFocusEffect(
+    useCallback(() => {
+      const checkSaved = async () => {
+        try {
+          const saved = await isVulnerabilitySaved(
+            vulnerability.id
+          );
+
+          setIsSaved(saved);
+        } catch (error) {
+          console.error("Storage error:", error);
+        }
+      };
+
+      checkSaved();
+    }, [vulnerability.id])
+  );
+
+  // Save or remove vulnerability
+  const handleBookmark = async () => {
+    try {
+      console.log("Bookmark clicked:", vulnerability.id);
+
+      const alreadySaved = await isVulnerabilitySaved(
+        vulnerability.id
+      );
+
+      if (alreadySaved) {
+        await removeVulnerability(vulnerability.id);
+
+        setIsSaved(false);
+
+        Alert.alert(
+          "Removed",
+          "Vulnerability removed successfully."
+        );
+      } else {
+        await saveVulnerability(vulnerability);
+
+        setIsSaved(true);
+
+        Alert.alert(
+          "Saved",
+          "Vulnerability saved successfully."
+        );
+      }
+    } catch (error) {
+      console.error("Bookmark error:", error);
+
+      Alert.alert(
+        "Error",
+        error.message || "Unable to save vulnerability."
+      );
+    }
+  };
 
   const references = vulnerability.references || [];
 
@@ -10,23 +87,23 @@ const DetailsScreen = ({ route }) => {
     vulnerability.weaknesses?.flatMap((item) =>
       item.description
         .filter((weakness) => weakness.lang === "en")
-        .map((weakness) => weakness.value),
+        .map((weakness) => weakness.value)
     ) || [];
 
-  const status = vulnerability.vulnStatus || "Unknown";
-
-  const publishedDate = new Date(vulnerability.published).toLocaleDateString();
+  const publishedDate = new Date(
+    vulnerability.published
+  ).toLocaleDateString();
 
   const lastModifiedDate = new Date(
-    vulnerability.lastModified,
+    vulnerability.lastModified
   ).toLocaleDateString();
 
   const description =
-    vulnerability.descriptions.find((item) => item.lang === "en")?.value ||
-    "No description available.";
+    vulnerability.descriptions?.find(
+      (item) => item.lang === "en"
+    )?.value || "No description available.";
 
-  const metrics = vulnerability.metrics;
-  console.log("ALL METRICS:", metrics);
+  const metrics = vulnerability.metrics || {};
 
   const cvss =
     metrics.cvssMetricV31?.[0]?.cvssData ||
@@ -58,57 +135,92 @@ const DetailsScreen = ({ route }) => {
       style={styles.container}
       contentContainerStyle={styles.contentContainer}
     >
-      <Text style={styles.title}>Vulnerability Details</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>
+          Vulnerability Details
+        </Text>
 
-      <TouchableOpacity style={styles.bookmarkButton}>
-        <Feather name="bookmark" size={24} color="#238edf" />
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.bookmarkButton}
+          onPress={handleBookmark}
+          accessibilityLabel={
+            isSaved
+              ? "Remove bookmark"
+              : "Save vulnerability"
+          }
+        >
+          <Ionicons
+            name={
+              isSaved
+                ? "bookmark"
+                : "bookmark-outline"
+            }
+            size={28}
+            color="#238edf"
+          />
+        </TouchableOpacity>
+      </View>
 
       <View style={styles.card}>
-        <Text style={styles.heading}>Vulnerability ID</Text>
-        <Text style={styles.cveId}>{vulnerability.id}</Text>
+        <Text style={styles.heading}>
+          Vulnerability ID
+        </Text>
+
+        <Text style={styles.cveId}>
+          {vulnerability.id}
+        </Text>
       </View>
 
       <View style={styles.scoreCard}>
-        <Text style={styles.scoreLabel}>CVSS SCORE</Text>
-        <Text style={styles.score}>{score} / 10</Text>
+        <Text style={styles.scoreLabel}>
+          CVSS SCORE
+        </Text>
+
+        <Text style={styles.score}>
+          {score} / 10
+        </Text>
       </View>
 
       <View style={styles.severityContainer}>
-        <Text style={[styles.severity, { color: severityColor }]}>
+        <Text
+          style={[
+            styles.severity,
+            { color: severityColor },
+          ]}
+        >
           {severity}
         </Text>
       </View>
-      <Text style={styles.date}>Published: {publishedDate}</Text>
-      <Text style={styles.date}>Last Modified: {lastModifiedDate}</Text>
+
+      <Text style={styles.date}>
+        Published: {publishedDate}
+      </Text>
+
+      <Text style={styles.date}>
+        Last Modified: {lastModifiedDate}
+      </Text>
 
       <View style={styles.card}>
-        <Text style={styles.heading}>Description</Text>
-        <Text style={styles.description}>{description}</Text>
+        <Text style={styles.heading}>
+          Description
+        </Text>
+
+        <Text style={styles.description}>
+          {description}
+        </Text>
       </View>
 
-      {/* <View style={styles.card}>
-        <Text style={styles.heading}>Affected Products</Text>
-
-        {affectedProducts.length > 0 ? (
-          affectedProducts.map((product, index) => (
-            <Text key={index} style={styles.description}>
-              {product}
-            </Text>
-          ))
-        ) : (
-          <Text style={styles.description}>
-            No affected product information available.
-          </Text>
-        )}
-      </View> */}
-
       <View style={styles.card}>
-        <Text style={styles.heading}>Weakness Classification (CWE)</Text>
+        <Text style={styles.heading}>
+          Weakness Classification (CWE)
+        </Text>
 
         {weaknesses.length > 0 ? (
           weaknesses.map((weakness, index) => (
-            <Text key={index} style={styles.description}>
+            <Text
+              key={index}
+              style={styles.description}
+            >
               {weakness}
             </Text>
           ))
@@ -120,20 +232,26 @@ const DetailsScreen = ({ route }) => {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.heading}>External References</Text>
+        <Text style={styles.heading}>
+          External References
+        </Text>
 
         {references.length > 0 ? (
           references.map((reference, index) => (
             <Text
               key={index}
               style={styles.reference}
-              onPress={() => Linking.openURL(reference.url)}
+              onPress={() =>
+                Linking.openURL(reference.url)
+              }
             >
               {reference.url}
             </Text>
           ))
         ) : (
-          <Text>No external references available.</Text>
+          <Text>
+            No external references available.
+          </Text>
         )}
       </View>
     </ScrollView>
@@ -151,10 +269,21 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
 
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 20,
+  },
+
   title: {
+    flex: 1,
     fontSize: 24,
     fontWeight: "bold",
-    marginBottom: 20,
+  },
+
+  bookmarkButton: {
+    padding: 10,
   },
 
   cveId: {
@@ -210,13 +339,6 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
   },
 
-  bookmarkButton: {
-    position: "absolute",
-    top: 20,
-    right: 20,
-    padding: 10,
-    zIndex: 1,
-  },
   scoreCard: {
     backgroundColor: "#FFFFFF",
     padding: 18,
@@ -230,6 +352,7 @@ const styles = StyleSheet.create({
     color: "#666666",
     marginBottom: 8,
   },
+
   description: {
     fontSize: 15,
     lineHeight: 23,
