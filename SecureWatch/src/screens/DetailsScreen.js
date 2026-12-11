@@ -7,6 +7,15 @@ const DetailsScreen = ({ route }) => {
     (item) => item.lang === "en"
 )?.value || "No description available.";
 
+const metrics = vulnerability.metrics;
+
+const cvss =
+    metrics.cvssMetricV31?.[0]?.cvssData ||
+    metrics.cvssMetricV30?.[0]?.cvssData ||
+    metrics.cvssMetricV2?.[0]?.cvssData;
+
+const score = cvss?.baseScore ?? "N/A";
+
     return (
         <View style={styles.container}>
             <Text style={styles.title}>Vulnerability Details</Text>
@@ -14,6 +23,10 @@ const DetailsScreen = ({ route }) => {
             <Text style={styles.cveId}>
                 {vulnerability.id}
             </Text>
+
+            <Text style={styles.score}>
+    CVSS Score: {score}
+</Text>
         </View>
     );
 };
@@ -35,6 +48,12 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: "600",
     },
+
+    score: {
+    fontSize: 22,
+    fontWeight: "bold",
+    marginBottom: 15,
+},
 });
 
 export default DetailsScreen;
