@@ -1,7 +1,9 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, Linking } from "react-native";
 
 const DetailsScreen = ({ route }) => {
   const vulnerability = route.params.vulnerability;
+
+  const references = vulnerability.references || [];
 
   const affectedProducts =
     vulnerability.configurations?.flatMap((configuration) =>
@@ -58,6 +60,24 @@ const DetailsScreen = ({ route }) => {
           </Text>
         )}
       </View>
+
+      <View style={styles.card}>
+        <Text style={styles.heading}>External References</Text>
+
+        {references.length > 0 ? (
+          references.map((reference, index) => (
+            <Text
+              key={index}
+              style={styles.reference}
+              onPress={() => Linking.openURL(reference.url)}
+            >
+              {reference.url}
+            </Text>
+          ))
+        ) : (
+          <Text>No external references available.</Text>
+        )}
+      </View>
     </View>
   );
 };
@@ -108,6 +128,13 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 10,
   },
+
+  reference: {
+    fontSize: 14,
+    color: "#238edf",
+    marginBottom: 12,
+    textDecorationLine: "underline",
+},
 });
 
 export default DetailsScreen;
