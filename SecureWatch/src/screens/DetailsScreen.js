@@ -1,68 +1,69 @@
 import { StyleSheet, Text, View } from "react-native";
 
 const DetailsScreen = ({ route }) => {
-    const vulnerability = route.params.vulnerability;
+  const vulnerability = route.params.vulnerability;
+  const publishedDate = new Date(vulnerability.published).toLocaleDateString();
 
-    const description = vulnerability.descriptions.find(
-    (item) => item.lang === "en"
-)?.value || "No description available.";
+  const description =
+    vulnerability.descriptions.find((item) => item.lang === "en")?.value ||
+    "No description available.";
 
-const metrics = vulnerability.metrics;
+  const metrics = vulnerability.metrics;
 
-const cvss =
+  const cvss =
     metrics.cvssMetricV31?.[0]?.cvssData ||
     metrics.cvssMetricV30?.[0]?.cvssData ||
     metrics.cvssMetricV2?.[0]?.cvssData;
 
-const score = cvss?.baseScore ?? "N/A";
+  const score = cvss?.baseScore ?? "N/A";
 
-const severity = cvss?.baseSeverity || "UNKNOWN";
+  const severity = cvss?.baseSeverity || "UNKNOWN";
 
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Vulnerability Details</Text>
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Vulnerability Details</Text>
 
-            <Text style={styles.cveId}>
-                {vulnerability.id}
-            </Text>
+      <Text style={styles.cveId}>{vulnerability.id}</Text>
 
-            <Text style={styles.score}>
-    CVSS Score: {score}
-</Text>
+      <Text style={styles.score}>CVSS Score: {score}</Text>
 
-<Text style={styles.severity}>
-    Severity: {severity}
-</Text>
-        </View>
-    );
+      <Text style={styles.severity}>Severity: {severity}</Text>
+      <Text style={styles.date}>Published: {publishedDate}</Text>
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: "#eef2f7",
-        padding: 20,
-    },
+  container: {
+    flex: 1,
+    backgroundColor: "#eef2f7",
+    padding: 20,
+  },
 
-    title: {
-        fontSize: 24,
-        fontWeight: "bold",
-        marginBottom: 20,
-    },
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
+    marginBottom: 20,
+  },
 
-    cveId: {
-        fontSize: 18,
-        fontWeight: "600",
-    },
+  cveId: {
+    fontSize: 18,
+    fontWeight: "600",
+  },
 
-    score: {
+  score: {
     fontSize: 22,
     fontWeight: "bold",
     marginBottom: 15,
-},
-severity: {
+  },
+  severity: {
     fontSize: 18,
     fontWeight: "600",
+    marginBottom: 15,
+  },
+  date: {
+    fontSize: 15,
+    color: "#555",
     marginBottom: 15,
 },
 });
