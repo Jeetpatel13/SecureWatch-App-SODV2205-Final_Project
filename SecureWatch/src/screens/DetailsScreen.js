@@ -3,6 +3,9 @@ import { StyleSheet, Text, View } from "react-native";
 const DetailsScreen = ({ route }) => {
   const vulnerability = route.params.vulnerability;
   const publishedDate = new Date(vulnerability.published).toLocaleDateString();
+  const lastModifiedDate = new Date(
+    vulnerability.lastModified,
+  ).toLocaleDateString();
 
   const description =
     vulnerability.descriptions.find((item) => item.lang === "en")?.value ||
@@ -29,6 +32,7 @@ const DetailsScreen = ({ route }) => {
 
       <Text style={styles.severity}>Severity: {severity}</Text>
       <Text style={styles.date}>Published: {publishedDate}</Text>
+      <Text style={styles.date}>Last Modified: {lastModifiedDate}</Text>
     </View>
   );
 };
@@ -65,7 +69,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#555",
     marginBottom: 15,
-},
+  },
 });
 
 export default DetailsScreen;
