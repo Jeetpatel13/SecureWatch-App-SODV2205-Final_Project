@@ -1,11 +1,4 @@
-import {
-  StyleSheet,
-  Text,
-  View,
-  Linking,
-  TouchableOpacity,
-  ScrollView,
-} from "react-native";
+import {StyleSheet,Text,View,Linking,TouchableOpacity,ScrollView,} from "react-native";
 import { Feather } from "@expo/vector-icons";
 
 const DetailsScreen = ({ route }) => {
@@ -13,12 +6,14 @@ const DetailsScreen = ({ route }) => {
 
   const references = vulnerability.references || [];
 
-  const affectedProducts =
-    vulnerability.configurations?.flatMap((configuration) =>
-      configuration.nodes.flatMap((node) =>
-        node.cpeMatch.map((item) => item.criteria),
-      ),
+  const weaknesses =
+    vulnerability.weaknesses?.flatMap((item) =>
+      item.description
+        .filter((weakness) => weakness.lang === "en")
+        .map((weakness) => weakness.value),
     ) || [];
+
+  const status = vulnerability.vulnStatus || "Unknown";
 
   const publishedDate = new Date(vulnerability.published).toLocaleDateString();
 
@@ -31,6 +26,7 @@ const DetailsScreen = ({ route }) => {
     "No description available.";
 
   const metrics = vulnerability.metrics;
+  console.log("ALL METRICS:", metrics);
 
   const cvss =
     metrics.cvssMetricV31?.[0]?.cvssData ||
@@ -46,7 +42,6 @@ const DetailsScreen = ({ route }) => {
     metrics.cvssMetricV2?.[0]?.baseSeverity ||
     "UNKNOWN";
 
-    
   const severityColor =
     severity === "CRITICAL"
       ? "#B71C1C"
@@ -92,7 +87,7 @@ const DetailsScreen = ({ route }) => {
         <Text style={styles.description}>{description}</Text>
       </View>
 
-      <View style={styles.card}>
+      {/* <View style={styles.card}>
         <Text style={styles.heading}>Affected Products</Text>
 
         {affectedProducts.length > 0 ? (
@@ -104,6 +99,22 @@ const DetailsScreen = ({ route }) => {
         ) : (
           <Text style={styles.description}>
             No affected product information available.
+          </Text>
+        )}
+      </View> */}
+
+      <View style={styles.card}>
+        <Text style={styles.heading}>Weakness Classification (CWE)</Text>
+
+        {weaknesses.length > 0 ? (
+          weaknesses.map((weakness, index) => (
+            <Text key={index} style={styles.description}>
+              {weakness}
+            </Text>
+          ))
+        ) : (
+          <Text style={styles.description}>
+            No weakness information available.
           </Text>
         )}
       </View>
@@ -220,10 +231,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   description: {
-  fontSize: 15,
-  lineHeight: 23,
-  color: "#444",
-},
+    fontSize: 15,
+    lineHeight: 23,
+    color: "#444",
+  },
 });
 
 export default DetailsScreen;
