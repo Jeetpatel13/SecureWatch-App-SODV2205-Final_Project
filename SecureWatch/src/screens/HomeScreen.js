@@ -9,9 +9,9 @@ import {
   View,
 } from "react-native";
 
-import useVulnerabilities from "../hooks/useVulnerabilities";
-import { saveVulnerability } from "../hooks/useSavedVulnerabilities";
 import { Alert } from "react-native";
+import { saveVulnerability } from "../hooks/useSavedVulnerabilities";
+import useVulnerabilities from "../hooks/useVulnerabilities";
 
 const HomeScreen = ({ navigation }) => {
   const [vulnerabilities, getApiData] = useVulnerabilities();
@@ -19,17 +19,17 @@ const HomeScreen = ({ navigation }) => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
   const handleSave = async (vulnerability) => {
-  try {
-    await saveVulnerability(vulnerability);
+    try {
+      await saveVulnerability(vulnerability);
 
-    Alert.alert(
-      "Saved",
-      `${vulnerability.id} is in your saved vulnerabilities.`
-    );
-  } catch (error) {
-    Alert.alert("Error", "Unable to save vulnerability.");
-  }
-};
+      Alert.alert(
+        "Saved",
+        `${vulnerability.id} is in your saved vulnerabilities.`,
+      );
+    } catch (error) {
+      Alert.alert("Error", "Unable to save vulnerability.");
+    }
+  };
 
   const searchResult = () => {
     getApiData(search, filter);
@@ -122,19 +122,15 @@ const HomeScreen = ({ navigation }) => {
               <View style={styles.cardHeader}>
                 <Text style={styles.cveId}>{item.cve.id}</Text>
                 <TouchableOpacity
-  onPress={(event) => {
-    event.stopPropagation();
-    handleSave(item.cve);
-  }}
-  style={{ padding: 8 }}
-  accessibilityLabel={`Save ${item.cve.id}`}
->
-  <Feather
-    name="bookmark"
-    size={22}
-    color="#238edf"
-  />
-</TouchableOpacity>
+                  onPress={(event) => {
+                    event.stopPropagation();
+                    handleSave(item.cve);
+                  }}
+                  style={{ padding: 8, marginLeft: "40%" }}
+                  accessibilityLabel={`Save ${item.cve.id}`}
+                >
+                  <Feather name="bookmark" size={22} color="#238edf" />
+                </TouchableOpacity>
                 {/* ------------------------------------------------------------------------ */}
                 <View
                   style={[
