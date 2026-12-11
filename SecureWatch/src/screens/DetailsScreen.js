@@ -1,43 +1,36 @@
-import { Feather } from "@expo/vector-icons";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
-const DetailsScreen = ({ navigation }) => {
-  return (
-    <View style={styles.containerStyle}>
-      <Text style={styles.textStyle}>React Native Screen</Text>
-      <TouchableOpacity
-        style={styles.savedButton}
-        onPress={() => navigation.navigate("Save")}
-      >
-        <Feather name="save" size={22} color="#FFFFFF" />
-      </TouchableOpacity>
-    </View>
-  );
+const DetailsScreen = ({ route }) => {
+    const vulnerability = route.params.vulnerability;
+
+    return (
+        <View style={styles.container}>
+            <Text style={styles.title}>Vulnerability Details</Text>
+
+            <Text style={styles.cveId}>
+                {vulnerability.id}
+            </Text>
+        </View>
+    );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#eef2f7",
-    paddingHorizontal: 16,
-  },
+    container: {
+        flex: 1,
+        backgroundColor: "#eef2f7",
+        padding: 20,
+    },
 
-  textStyle: {
-    fontSize: 30,
-  },
+    title: {
+        fontSize: 24,
+        fontWeight: "bold",
+        marginBottom: 20,
+    },
 
-  savedButton: {
-    position: "absolute",
-    bottom: 25,
-    right: 20,
-    backgroundColor: "#238edf",
-    width: 55,
-    height: 55,
-    borderRadius: 30,
-    justifyContent: "center",
-    alignItems: "center",
-    elevation: 5,
-  },
+    cveId: {
+        fontSize: 18,
+        fontWeight: "600",
+    },
 });
 
 export default DetailsScreen;
